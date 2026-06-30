@@ -1,0 +1,1126 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цифрова трансформація аграрної освіти: Проєкт TUADIG</title>
+    
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        agro: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        },
+                        sim: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            900: '#78350f',
+                        },
+                        xr: {
+                            50: '#faf5ff',
+                            100: '#f3e8ff',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            900: '#581c87',
+                        },
+                        tech: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Базові шрифти як страховка */
+        body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+        /* Стилізація скролбару */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Гарантоване виділення тексту */
+        .selectable-content {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+
+        /* Анімації та переходи */
+        .fade-in {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .role-card:hover .role-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        .role-icon {
+            transition: transform 0.3s ease;
+        }
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Стилі для правильного роздрукування на папері або в PDF */
+        @media print {
+            body { background: white !important; margin: 0; padding: 0; display: block !important; }
+            #report-wrapper { padding: 0 !important; display: block !important; }
+            #report-container { 
+                height: auto !important; 
+                max-height: none !important; 
+                box-shadow: none !important; 
+                border-radius: 0 !important; 
+                overflow: visible !important;
+                display: block !important;
+                border: none !important;
+            }
+            #scrollable-content { 
+                overflow: visible !important; 
+                height: auto !important; 
+                padding: 20px 0 !important;
+            }
+            .print-hidden { display: none !important; }
+            /* Примусовий друк фонових зображень */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-200 text-gray-800 font-sans">
+
+    <!-- Обгортка сторінки -->
+    <div id="report-wrapper" class="w-full min-h-screen flex flex-col justify-center items-center py-8 px-4">
+        
+        <!-- Головний контейнер бланку (Аркуш) -->
+        <div id="report-container" class="w-full bg-white shadow-2xl rounded-xl overflow-hidden flex flex-col relative border border-gray-300 mx-auto" style="max-width: 850px; height: 90vh;">
+            
+            <!-- ФІКСОВАНА ВЕРХНЯ ЧАСТИНА (Header) -->
+            <div id="header" class="w-full flex-shrink-0 relative bg-white border-b border-gray-100 bg-no-repeat" 
+                 style="padding-bottom: 14.5%; background-size: 100% auto; background-position: top left;">
+                <div id="loading-msg" class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-gray-400 text-sm animate-pulse">Завантаження бланку...</span>
+                </div>
+            </div>
+
+            <!-- ПРОКРУЧУВАНА ЦЕНТРАЛЬНА ЧАСТИНА (Content) -->
+            <div id="scrollable-content" class="flex-grow overflow-y-auto overflow-x-hidden px-8 md:px-12 py-8 bg-white relative z-0 custom-scrollbar selectable-content">
+                
+                <div class="fade-in space-y-12">
+                    
+                    <!-- БЛОК 0: Візуальний заголовок -->
+                    <section class="bg-white pt-2">
+                        <!-- Pill Badge -->
+                        <div class="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100/80 text-xs font-semibold tracking-wide">
+                            <i class="ph-fill ph-sparkle text-emerald-600"></i> Нова ера аграрної освіти України
+                        </div>
+                        
+                        <!-- Блок ідентифікації проекту згідно з зображенням image_dba6fe.png -->
+                        <div class="mt-4 flex flex-col gap-1.5">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="inline-block py-0.5 px-3 rounded-full bg-blue-50 text-blue-800 border border-blue-100 text-[10px] font-extrabold tracking-wide uppercase">
+                                    PROJECT
+                                </span>
+                                <span class="text-sm sm:text-base md:text-lg font-extrabold text-slate-950">
+                                    TUADIG — № 101241997
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 font-semibold tracking-wide mb-0.5">
+                                Transforming Ukrainian Agricultural Education for the Digital Era
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-400 font-medium tracking-wide">
+                                Трансформація української аграрної освіти для цифрової ери
+                            </p>
+                        </div>
+                        
+                        <!-- Main Title -->
+                        <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mt-6">
+                            Трансформація через цифру:<br class="hidden sm:inline"> від концепції до реального симуляційного навчання
+                        </h1>
+                        
+                        <!-- Subtitle Description -->
+                        <p class="text-base md:text-lg text-slate-600 leading-relaxed mt-4 max-w-4xl">
+                            Як міжнародний грантовий консорціум <strong class="font-bold text-slate-900">Erasmus+ TUADIG</strong> модернізує підготовку фахівців сільського господарства, впроваджуючи передову симуляційну педагогіку та імерсивні XR-технології в українських закладах освіти.
+                        </p>
+                        
+                        <!-- Divider Line -->
+                        <div class="border-t border-gray-100 mt-8 mb-6"></div>
+                        
+                        <!-- Meta Info Row -->
+                        <div class="flex flex-col sm:flex-row gap-6 sm:gap-12">
+                            <!-- Meta Item 1: Duration -->
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-lg border border-slate-200/50">
+                                    <i class="ph ph-calendar"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider leading-none mb-1">Тривалість проєкту</p>
+                                    <p class="text-sm font-bold text-slate-900 leading-none">2026 – 2028 роки (36 міс.)</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Meta Item 2: Partners -->
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-lg border border-slate-200/50">
+                                    <i class="ph ph-users-three"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider leading-none mb-1">Партнери проєкту</p>
+                                    <p class="text-sm font-bold text-slate-900 leading-none">8 провідних інституцій</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК 4: Архітектура консорціуму та фокус технологій (Повернуто до первісного стану) -->
+                    <section class="space-y-6 pt-2 border-t border-gray-100">
+                        <div class="text-center md:text-left">
+                            <h2 class="text-xl md:text-2xl font-bold mb-2 text-tech-900">Архітектура консорціуму та фокус технологій</h2>
+                            <p class="text-sm text-tech-600 max-w-3xl">
+                                Масштабні цифрові зміни потребують системних партнерств. Проєкт об'єднує провідні європейські експертні центри та українські заклади для синергетичного ефекту.
+                            </p>
+                        </div>
+
+                        <!-- Європейські партнери -->
+                        <div class="space-y-3">
+                            <h3 class="text-base font-bold text-tech-800 flex items-center gap-1.5">
+                                <i class="ph-fill ph-globe-hemisphere-east text-blue-500 text-xl"></i> Партнери з країн ЄС
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="bg-white p-4 rounded-xl border border-tech-100 shadow-xs">
+                                    <div class="flex items-center gap-1.5 mb-1"><span class="font-sans">🇫🇮</span> <strong class="text-tech-900 text-sm">YSAO (Фінляндія)</strong></div>
+                                    <p class="text-[10px] font-bold text-blue-600 uppercase mb-1">Головний координатор (WP1, WP4)</p>
+                                    <p class="text-xs text-tech-600">Стратегічне та фінансове управління, розробка технологій XR та навчання українських партнерів.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-tech-100 shadow-xs">
+                                    <div class="flex items-center gap-1.5 mb-1"><span class="font-sans">🇫🇮</span> <strong class="text-tech-900 text-sm">JAMK (Фінляндія)</strong></div>
+                                    <p class="text-[10px] font-bold text-blue-600 uppercase mb-1">ВНЗ-партнер (WP2)</p>
+                                    <p class="text-xs text-tech-600">Теоретичний фундамент, цифрова дидактика, розгортання мікронавчання в LMS Howspace та валідація цифрових бейджів.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-tech-100 shadow-xs">
+                                    <div class="flex items-center gap-1.5 mb-1"><span class="font-sans">🇪🇪</span> <strong class="text-tech-900 text-sm">JKHK (Естонія)</strong></div>
+                                    <p class="text-[10px] font-bold text-blue-600 uppercase mb-1">Заклад ПТО (WP3)</p>
+                                    <p class="text-xs text-tech-600">Координує впровадження симуляторів тракторів та БПЛА, проводить очні тренінги та створює карти вправ.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-tech-100 shadow-xs">
+                                    <div class="flex items-center gap-1.5 mb-1"><span class="font-sans">🇱🇻</span> <strong class="text-tech-900 text-sm">VTDT (Латвія)</strong></div>
+                                    <p class="text-[10px] font-bold text-blue-600 uppercase mb-1">Заклад ПТО (WP5)</p>
+                                    <p class="text-xs text-tech-600">Керує процесами дисемінації (поширення результатів), розробляє комунікаційну стратегію та оцінює вплив.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Українські партнери -->
+                        <div class="space-y-3">
+                            <h3 class="text-base font-bold text-tech-800 flex items-center gap-1.5">
+                                <i class="ph-fill ph-map-pin text-agro-500 text-xl"></i> Українські заклади-бенефіціари
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="bg-agro-50/40 p-4 rounded-xl border border-agro-100">
+                                    <h4 class="font-bold text-agro-900 text-sm mb-0.5">ДНЗ «Бердичівське ВПУ»</h4>
+                                    <p class="text-[9px] text-agro-700 bg-agro-100 inline-block px-1.5 py-0.5 rounded font-bold uppercase mb-1.5">Національний координатор</p>
+                                    <p class="text-xs text-tech-700">Очолює Керівну групу (USG), координує заклади на національному рівні та забезпечує адаптацію матеріалів.</p>
+                                </div>
+                                <div class="bg-agro-50/40 p-4 rounded-xl border border-agro-100">
+                                    <h4 class="font-bold text-agro-900 text-sm mb-0.5">Апостолівський ЦППРК</h4>
+                                    <p class="text-[9px] text-agro-700 bg-agro-100 inline-block px-1.5 py-0.5 rounded font-bold uppercase mb-1.5">Спеціалізація: Симулятори техніки</p>
+                                    <p class="text-xs text-tech-700">Забезпечує внутрішню технічну локалізацію контенту, розгортає та безпосередньо пілотує симуляційні комплекси для важкої агротехніки.</p>
+                                </div>
+                                <div class="bg-agro-50/40 p-4 rounded-xl border border-agro-100">
+                                    <h4 class="font-bold text-agro-900 text-sm mb-0.5">ВПУ №24 м. Корець & Лісоводський ПАЛ</h4>
+                                    <p class="text-[9px] text-agro-700 bg-agro-100 inline-block px-1.5 py-0.5 rounded font-bold uppercase mb-1.5">Спеціалізація: Технології БПЛА</p>
+                                    <p class="text-xs text-tech-700">Виступають інтеграторами безпілотних технологій, проходять навчання за моделлю Train-the-Trainer для моніторингу полів.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Стейкхолдери -->
+                        <div class="bg-white p-4 rounded-xl border border-tech-100 flex gap-3 items-start md:items-center">
+                            <div class="p-2.5 bg-purple-50 rounded-lg text-purple-600 shrink-0"><i class="ph-fill ph-handshake text-xl"></i></div>
+                            <p class="text-xs text-tech-600 leading-normal">
+                                <strong>Асоційовані партнери:</strong> Методичну інтеграцію забезпечують БІНПО та Департамент освіти і науки Житомирської ОДА. Практичну валідацію на ринку здійснює провідний агробізнес: ТОВ «Сігнет Центр», ТОВ «КСГ «Дніпро», ТОВ «Полісся-Грант», ФГ «АГРО-КОМ».
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- БЛОК 1: Header / Hero Section (Контекстний блок) -->
+                    <header class="bg-gradient-to-br from-agro-950 via-agro-900 to-agro-800 rounded-3xl p-6 md:p-10 shadow-xl relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 opacity-10 transform -rotate-12 pointer-events-none">
+                            <i class="ph-fill ph-tractor text-[240px] text-agro-500"></i>
+                        </div>
+                        <div class="absolute top-6 right-10 opacity-20 pointer-events-none">
+                            <i class="ph ph-wifi-high text-[70px] text-agro-100"></i>
+                        </div>
+
+                        <div class="relative z-10 max-w-2xl">
+                            <div class="flex flex-wrap items-center gap-2 mb-4">
+                                <span class="inline-flex items-center gap-1 py-1 px-3 rounded-full bg-agro-500/20 text-agro-100 border border-agro-500/30 text-xs font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm">
+                                    <i class="ph-fill ph-leaf text-agro-400"></i> Erasmus+
+                                </span>
+                                <span class="inline-flex items-center gap-1 py-1 px-3 rounded-full bg-blue-500/20 text-blue-100 border border-blue-500/30 text-xs font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm">
+                                    <i class="ph-fill ph-cpu text-blue-400"></i> TUADIG
+                                </span>
+                            </div>
+                            
+                            <h2 class="text-xl md:text-2xl font-bold text-white leading-tight mb-4">
+                                Від «листа побажань» до реалізації:
+                                <span class="text-agro-400 block mt-1">Архітектура та філософія проєкту TUADIG</span>
+                            </h2>
+                            <p class="text-agro-100/90 text-sm md:text-base font-light leading-relaxed">
+                                Сучасний агропромисловий комплекс перейшов до точного землеробства (Precision Agriculture). Трактори та комбайни сьогодні — це складні комп'ютеризовані системи. Погляд за лаштунки міжнародного консорціуму: як ідеї трансформуються у масштабні цифрові інновації.
+                            </p>
+                        </div>
+                    </header>
+
+
+                    <!-- БЛОК 2: Міф vs Реальність та Передумови -->
+                    <section class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <!-- Міф -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-500 shrink-0">
+                                        <i class="ph ph-shopping-cart text-xl"></i>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-800">Поширений міф</h3>
+                                </div>
+                                <p class="text-slate-600 text-sm">
+                                    Участь у грантах Erasmus+ — це як замовлення за каталогом. Достатньо написати листа про те, що в закладі немає техніки (комбайнів чи нових тракторів), і чекати, поки європейські партнери її просто закуплять та привезуть.
+                                </p>
+                            </div>
+                            
+                            <!-- Реальність -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-brand-100 hover:shadow-md transition-shadow relative overflow-hidden">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-brand-500"></div>
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 shrink-0">
+                                        <i class="ph ph-eyes text-xl"></i>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-800">Реальність</h3>
+                                </div>
+                                <p class="text-slate-600 text-sm">
+                                    Грантовий менеджмент кардинально інший. Брюссель не фінансує точкові запити — він мислить глобальними категоріями Digital & Green Transition. Між озвученням потреби та фінальною реалізацією минають роки складної аналітичної роботи команди.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Навіщо потрінен цей проєкт -->
+                        <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-tech-100">
+                            <div class="flex flex-col lg:flex-row gap-6 items-center">
+                                <div class="lg:w-1/2">
+                                    <h2 class="text-xl md:text-2xl font-bold mb-3 text-tech-900 flex items-center gap-2">
+                                        <i class="ph-fill ph-question text-agro-500"></i>
+                                        Навіщо потрібен проєкт TUADIG?
+                                    </h2>
+                                    <p class="text-tech-600 mb-4 text-sm md:text-base">
+                                        Головна проблема сучасної аграрної освіти — неможливість забезпечити кожен навчальний закладу парком реальної найсучаснішої техніки через її надвисоку вартість і швидке застарівання. Проєкт вирішує цей виклик через створення високотехнологічного симуляційного та імерсивного середовища.
+                                    </p>
+                                    <div class="bg-agro-50 border-l-4 border-agro-500 p-4 rounded-r-xl">
+                                        <h4 class="font-bold text-agro-900 mb-1 flex items-center gap-1.5 text-sm">
+                                            <i class="ph-fill ph-target"></i> Стратегічна мета
+                                        </h4>
+                                        <p class="text-agro-800 text-xs">
+                                            Створити екосистему, де майбутні оператори відпрацьовуватимуть складні технологічні процеси у безпечному віртуальному просторі (VR, 3D-моделі) до початку роботи з реальними машинами на полі.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="lg:w-1/2 w-full">
+                                    <div class="grid grid-cols-1 gap-3">
+                                        <div class="bg-red-50 p-4 rounded-xl border border-red-100 flex items-start gap-3">
+                                            <div class="bg-red-100 text-red-500 w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5">
+                                                <i class="ph ph-money text-xl"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-red-900 text-sm mb-0.5">Традиційний бар'єр вартості</h4>
+                                                <p class="text-xs text-red-700">Спроба купити дорогі фізичні машини для кожного класу, які швидко втрачають актуальність.</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex justify-center -my-2 relative z-10">
+                                            <div class="bg-white border border-tech-200 rounded-full w-8 h-8 flex items-center justify-center text-tech-400 shadow-sm">
+                                                <i class="ph ph-arrow-down text-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="bg-agro-50 p-4 rounded-xl border border-agro-100 flex items-start gap-3">
+                                            <div class="bg-agro-100 text-agro-600 w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5">
+                                                <i class="ph ph-virtual-reality text-xl"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-agro-900 text-sm mb-0.5">Інноваційне рішення TUADIG</h4>
+                                                <p class="text-xs text-agro-700">Перехід до центрів симуляційного навчання, використання інтерактивних 3D-сценаріїв та XR-технологій.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК: Основні завдання та роль Апостолівського центру у проєкті -->
+                    <section class="space-y-6">
+                        <div class="text-center max-w-2xl mx-auto">
+                            <h2 class="text-xl md:text-2xl font-bold mb-1.5 text-slate-900">Основні завдання та роль Апостолівського центру у проєкті</h2>
+                            <p class="text-xs md:text-sm text-slate-500">
+                                Як один із провідних українських партнерів проєкту, наш заклад бере на себе ключові практичні та методичні завдання для успішної цифрової модернізації.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Картка 1 -->
+                            <div class="bg-white p-5 rounded-2xl border border-agro-100 shadow-xs hover-lift flex flex-col">
+                                <div class="w-10 h-10 bg-agro-50 text-agro-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                    <i class="ph-fill ph-steering-wheel text-xl"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mb-2">Впровадження тренажерів-симуляторів</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Викладачі опанують сучасні комп’ютерні симулятори, щоб студенти вчилися керувати тракторами та агродронами безпечно, без витрат пального та ризику зламати реальну техніку.
+                                </p>
+                            </div>
+
+                            <!-- Картка 2 -->
+                            <div class="bg-white p-5 rounded-2xl border border-xr-100 shadow-xs hover-lift flex flex-col">
+                                <div class="w-10 h-10 bg-xr-50 text-xr-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                    <i class="ph-fill ph-glasses text-xl"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mb-2">Навчання у VR/AR-реальності</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    У Центрі створять цифровий простір, де за допомогою VR-окулярів студенти зможуть «зазирнути» всередину складних механізмів, вивчати будову тракторів та робити віртуальний ремонт.
+                                </p>
+                            </div>
+
+                            <!-- Картка 3 -->
+                            <div class="bg-white p-5 rounded-2xl border border-brand-100 shadow-xs hover-lift flex flex-col">
+                                <div class="w-10 h-10 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                    <i class="ph-fill ph-graduation-cap text-xl"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mb-2">Європейське стажування викладачів</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Майстри закладу пройдуть тренінги від партнерів із Фінляндії, Естонії та Латвії, ставши сертифікованими фахівцями з цифрової «педагогіки симуляторів».
+                                </p>
+                            </div>
+
+                            <!-- Картка 4 -->
+                            <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-xs hover-lift flex flex-col">
+                                <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                    <i class="ph-fill ph-translate text-xl"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mb-2">Адаптація програм під Україну</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Фахівці Центру допоможуть перекласти європейські курси та підлаштувати їх під специфіку української техніки та вимоги наших роботодавців.
+                                </p>
+                            </div>
+
+                            <!-- Картка 5 -->
+                            <div class="bg-white p-5 rounded-2xl border border-rose-100 shadow-xs hover-lift flex flex-col md:col-span-2 lg:col-span-2">
+                                <div class="w-10 h-10 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                    <i class="ph-fill ph-share-network text-xl"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 mb-2">Поширення досвіду в Україні</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Заклад стане регіональним хабом інновацій і через вебінари та семінари передаватиме нові цифрові технології іншим українським коледжам.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК: Що на нас чекає у цьому проекті? -->
+                    <section class="space-y-6">
+                        <div class="text-center max-w-2xl mx-auto">
+                            <h2 class="text-xl md:text-2xl font-bold mb-1.5 text-slate-900">Що на нас чекає у цьому проекті?</h2>
+                            <p class="text-xs md:text-sm text-slate-500">
+                                Набуття навичок та впровадження інновацій у закладах освіти структуровано за чітким каскадним планом.
+                            </p>
+                        </div>
+
+                        <!-- Контейнер бланкового блоку з теплим бежевим фоном відповідно до оригінального дизайну -->
+                        <div class="bg-[#faf6ee] rounded-3xl p-6 md:p-10 border border-amber-100 shadow-sm relative overflow-hidden">
+                            <!-- Верхній підзаголовок -->
+                            <p class="text-center text-slate-800 text-sm md:text-base font-semibold leading-relaxed max-w-2xl mx-auto mb-8">
+                                Каскадна модель підготовки у чотири послідовні фази — від онлайн-базису до масового навчання студентів.
+                            </p>
+
+                            <!-- 1. ДЕСТКОПНИЙ СТЕНД (Візуальна схема ромбів з підписами) -->
+                            <div class="hidden lg:block relative w-full max-w-[720px] h-[340px] mx-auto select-none mt-10">
+                                
+                                <!-- Лінії зв'язку між ромбами та написами -->
+                                <svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Фаза 2 лінія -->
+                                    <path d="M 230 75 L 290 100" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+                                    <!-- Фаза 1 лінія -->
+                                    <path d="M 235 250 L 325 210" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+                                    <!-- Фаза 3 лінія -->
+                                    <path d="M 485 100 L 530 75" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+                                    <!-- Фаза 4 лінія -->
+                                    <path d="M 425 210 L 485 250" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+                                </svg>
+
+                                <!-- РОМБ 2 (Фаза 2): Темно-синій -->
+                                <div class="absolute top-[35px] left-[270px] w-24 h-24 bg-[#1b3b5a] transform rotate-45 transition-all duration-300 hover:scale-105 hover:shadow-lg flex items-center justify-center border-2 border-white/20 rounded-lg">
+                                    <div class="transform -rotate-45 text-center text-white">
+                                        <p class="text-xs font-bold tracking-widest">ФАЗА</p>
+                                        <p class="text-2xl font-extrabold leading-none">2</p>
+                                    </div>
+                                </div>
+                                <!-- Текст Фази 2 (Зліва вгорі) -->
+                                <div class="absolute top-[10px] left-[15px] w-[210px] text-right">
+                                    <h4 class="font-bold text-[#1b3b5a] text-sm md:text-base">Фаза 2</h4>
+                                    <p class="text-xs text-slate-600 leading-snug font-medium mt-1">Міжнародні воркшопи у Фінляндії/Естонії.</p>
+                                </div>
+
+                                <!-- РОМБ 1 (Фаза 1): Сталевий синій -->
+                                <div class="absolute top-[125px] left-[342px] w-24 h-24 bg-[#235582] transform rotate-45 transition-all duration-300 hover:scale-105 hover:shadow-lg flex items-center justify-center border-2 border-white/20 rounded-lg">
+                                    <div class="transform -rotate-45 text-center text-white">
+                                        <p class="text-xs font-bold tracking-widest">ФАЗА</p>
+                                        <p class="text-2xl font-extrabold leading-none">1</p>
+                                    </div>
+                                </div>
+                                <!-- Текст Фази 1 (Зліва внизу) -->
+                                <div class="absolute top-[230px] left-[15px] w-[280px] text-right">
+                                    <h4 class="font-bold text-[#235582] text-sm md:text-base">Фаза 1</h4>
+                                    <p class="text-xs text-slate-600 leading-snug font-medium mt-1">Підвищення власних цифрових компетенцій за допомогою онлайн-навчання на платформі Howspace.</p>
+                                </div>
+
+                                <!-- РОМБ 3 (Фаза 3): Світло-блакитний -->
+                                <div class="absolute top-[35px] left-[414px] w-24 h-24 bg-[#468ecc] transform rotate-45 transition-all duration-300 hover:scale-105 hover:shadow-lg flex items-center justify-center border-2 border-white/20 rounded-lg">
+                                    <div class="transform -rotate-45 text-center text-white">
+                                        <p class="text-xs font-bold tracking-widest">ФАЗА</p>
+                                        <p class="text-2xl font-extrabold leading-none">3</p>
+                                    </div>
+                                </div>
+                                <!-- Текст Фази 3 (Справа вгорі) -->
+                                <div class="absolute top-[10px] left-[520px] w-[200px] text-left">
+                                    <h4 class="font-bold text-[#468ecc] text-sm md:text-base">Фаза 3</h4>
+                                    <p class="text-xs text-slate-600 leading-snug font-medium mt-1">Каскадне впровадження та локалізація.</p>
+                                </div>
+
+                                <!-- РОМБ 4 (Фаза 4): Глибокий блакитний -->
+                                <div class="absolute top-[125px] left-[486px] w-24 h-24 bg-[#2c70a6] transform rotate-45 transition-all duration-300 hover:scale-105 hover:shadow-lg flex items-center justify-center border-2 border-white/20 rounded-lg">
+                                    <div class="transform -rotate-45 text-center text-white">
+                                        <p class="text-xs font-bold tracking-widest">ФАЗА</p>
+                                        <p class="text-2xl font-extrabold leading-none">4</p>
+                                    </div>
+                                </div>
+                                <!-- Текст Фази 4 (Справа внизу) -->
+                                <div class="absolute top-[230px] left-[490px] w-[215px] text-left">
+                                    <h4 class="font-bold text-[#2c70a6] text-sm md:text-base">Фаза 4</h4>
+                                    <p class="text-xs text-slate-600 leading-snug font-medium mt-1">Пілот для студентів і поширення.</p>
+                                </div>
+                            </div>
+
+                            <!-- 2. МОБІЛЬНИЙ СТЕНД (Для екранів менше lg - Вертикальний таймлайн) -->
+                            <div class="block lg:hidden space-y-6">
+                                <!-- Картка Фази 1 -->
+                                <div class="bg-white p-4 rounded-xl border border-amber-100 flex items-start gap-4 shadow-xs">
+                                    <div class="w-10 h-10 shrink-0 rounded-lg bg-[#235582] text-white flex items-center justify-center font-bold text-lg">1</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-[#235582]">Фаза 1</h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">Підвищення власних цифрових компетенцій за допомогою онлайн-навчання на платформі Howspace.</p>
+                                    </div>
+                                </div>
+                                <!-- Картка Фази 2 -->
+                                <div class="bg-white p-4 rounded-xl border border-amber-100 flex items-start gap-4 shadow-xs">
+                                    <div class="w-10 h-10 shrink-0 rounded-lg bg-[#1b3b5a] text-white flex items-center justify-center font-bold text-lg">2</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-[#1b3b5a]">Фаза 2</h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">Міжнародні воркшопи у Фінляндії/Естонії.</p>
+                                    </div>
+                                </div>
+                                <!-- Картка Фази 3 -->
+                                <div class="bg-white p-4 rounded-xl border border-amber-100 flex items-start gap-4 shadow-xs">
+                                    <div class="w-10 h-10 shrink-0 rounded-lg bg-[#468ecc] text-white flex items-center justify-center font-bold text-lg">3</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-[#468ecc]">Фаза 3</h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">Каскадне впровадження та локалізація.</p>
+                                    </div>
+                                </div>
+                                <!-- Картка Фази 4 -->
+                                <div class="bg-white p-4 rounded-xl border border-amber-100 flex items-start gap-4 shadow-xs">
+                                    <div class="w-10 h-10 shrink-0 rounded-lg bg-[#2c70a6] text-white flex items-center justify-center font-bold text-lg">4</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-[#2c70a6]">Фаза 4</h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">Пілот для студентів і поширення.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Нижній підпис-висновок -->
+                            <p class="text-center text-slate-700 text-xs md:text-sm font-semibold max-w-2xl mx-auto leading-relaxed border-t border-amber-200/50 pt-6 mt-8">
+                                Після засвоєння теорії викладачі-лідери отримують міжнародний цифровий бейдж(Open Badges), стають внутрішніми коучами рівня ЄС, трансформують освітнє середовище своїх закладів та передають знаня всьому колективу й студентам.
+                            </p>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК 3: Симуляційне та імерсивне навчання -->
+                    <section class="space-y-6">
+                        <div class="text-center max-w-2xl mx-auto">
+                            <h2 class="text-xl md:text-2xl font-bold mb-2 text-tech-900">Симуляційне та імерсивне навчання</h2>
+                            <p class="text-sm text-tech-600">
+                                У межах проєкту поняття симуляційного та імерсивного навчання чітко розділені. Цей розподіл закріплений на рівні архітектури гранту, оскільки за кожен напрям відповідають окремі робочі пакети (WP) та різні європейські заклади-лідери.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 1. Симуляційне навчання -->
+                            <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-tech-100 hover-lift flex flex-col">
+                                <div class="bg-gradient-to-br from-green-500 to-emerald-700 p-6 text-white relative overflow-hidden">
+                                    <div class="absolute -right-6 -bottom-6 opacity-20 pointer-events-none">
+                                        <i class="ph-fill ph-steering-wheel text-[100px]"></i>
+                                    </div>
+                                    <div class="relative z-10">
+                                        <div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/30 mb-4">
+                                            <i class="ph-fill ph-tractor text-xl"></i>
+                                        </div>
+                                        <h3 class="text-lg font-bold mb-0.5">1. Симуляційне навчання</h3>
+                                        <p class="text-green-50 font-medium opacity-90 uppercase tracking-widest text-[10px]">Simulation-Based Learning (WP3)</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-6 flex-1 flex flex-col gap-4">
+                                    <div class="flex items-start gap-3 p-3 bg-tech-50 rounded-xl border border-tech-100">
+                                        <div class="text-xl shrink-0 mt-0.5 font-sans">🇪🇪</div>
+                                        <div>
+                                            <p class="text-[10px] text-tech-500 font-bold uppercase tracking-wider mb-0.5">Європейський лідер напряму</p>
+                                            <p class="text-xs text-tech-800 font-semibold">Центр професійної освіти Ярвамаа (JKHK, Естонія).</p>
+                                        </div>
+                                    </div>
+
+                                    <ul class="space-y-3 flex-1 text-xs md:text-sm">
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-cpu text-green-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Технологічна база:</strong> Робота з фізичними тренажерами реальної техніки (трактори, БПЛА) з апаратними пультами.
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-gear text-green-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Суть технології:</strong> Навчання на спеціалізованому обладнанні (апаратних симуляторах тракторів) з фізичною кабіною та важелями управління.
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-chats-teardrop text-green-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Ключовий фокус підготовки:</strong> Методика проведення вправ та дебрифінг (структурований аналіз помилок учня після сесії керування).
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-target text-green-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Головна мета:</strong> Відпрацювання моторних та технічних навичок (експлуатація, точне керування) у контрольованому середовищі.
+                                            </div>
+                                        </li>
+                                    </ul>
+
+                                    <div class="bg-green-50 border border-green-150 rounded-xl p-3 mt-auto">
+                                        <p class="text-xs text-green-700">
+                                            <strong>Навчання тренерів:</strong> Очний 5-денний практичний інтенсив для українських майстрів проводиться на базі координатора проєкту YSAO у <strong>Фінляндії</strong>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Імерсивне навчання -->
+                            <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-tech-100 hover-lift flex flex-col">
+                                <div class="bg-gradient-to-br from-xr-500 to-xr-900 p-6 text-white relative overflow-hidden">
+                                    <div class="absolute -right-6 -bottom-6 opacity-20 pointer-events-none">
+                                        <i class="ph-fill ph-cube text-[100px]"></i>
+                                    </div>
+                                    <div class="relative z-10">
+                                        <div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/30 mb-4">
+                                            <i class="ph-fill ph-virtual-reality text-xl"></i>
+                                        </div>
+                                        <h3 class="text-lg font-bold mb-0.5">2. Імерсивне навчання</h3>
+                                        <p class="text-xr-100 font-medium opacity-90 uppercase tracking-widest text-[10px]">Immersive Learning / XR (WP4)</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-6 flex-1 flex flex-col gap-4">
+                                    <div class="flex items-start gap-3 p-3 bg-tech-50 rounded-xl border border-tech-100">
+                                        <div class="text-xl shrink-0 mt-0.5 font-sans">🇫🇮</div>
+                                        <div>
+                                            <p class="text-[10px] text-tech-500 font-bold uppercase tracking-wider mb-0.5">Європейський лідер напряму</p>
+                                            <p class="text-xs text-tech-800 font-semibold">Муніципальна федерація освіти Юля-Саво (YSAO, Фінляндія).</p>
+                                        </div>
+                                    </div>
+
+                                    <ul class="space-y-3 flex-1 text-xs md:text-sm">
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-glasses text-xr-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Технологічна база:</strong> Технології розширеної реальності (XR: VR/AR), хмарна платформа ThingLink, автономні VR-окуляри та 3D-моделі вузлів.
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-paint-brush-broad text-xr-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Суть технології:</strong> Створення віртуального контенту: інтерактивні панорами 360°, VR-сцени, робота на платформі ThingLink, накладання цифрових інструкцій на реальну техніку.
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-projector-screen text-xr-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Ключовий фокус підготовки:</strong> Технічна та дидактична розробка цифрових матеріалів, створення сценаріїв для VR/XR гарнітур.
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="ph-fill ph-brain text-xr-600 text-lg shrink-0"></i>
+                                            <div>
+                                                <strong class="text-tech-900">Головна мета:</strong> Розуміння процесів. Викладачі вчаться створювати віртуальні 3D-тури та цифрові карти знань самостійно.
+                                            </div>
+                                        </li>
+                                    </ul>
+
+                                    <div class="bg-xr-50 border border-xr-150 rounded-xl p-3 mt-auto">
+                                        <p class="text-xs text-xr-700">
+                                            <strong>Навчання розробників:</strong> Очний 5-денний тренінг зі створення авторського імерсивного інтерактивного контенту організовується в <strong>Естонії</strong>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК 5: Структура проекту (Перейменовано за запитом) -->
+                    <section class="space-y-6">
+                        <div class="max-w-2xl mx-auto text-center">
+                            <h2 class="text-xl md:text-2xl font-bold mb-1.5">Структура проекту</h2>
+                            <p class="text-xs md:text-sm text-tech-600">
+                                <strong>Робочий пакет (WP)</strong> — це логічно згрупований комплекс завдань, що мають фіксовані терміни, закріплених виконавців та кінцеві результати. Бюджет гранту виплачується суворо за фактом виконання показників кожного окремого WP.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-tech-100 overflow-hidden">
+                            <!-- Tabs Header -->
+                            <div class="flex flex-wrap border-b border-tech-100 bg-tech-50" id="wp-tabs">
+                                <!-- Буде заповнено через JS -->
+                            </div>
+                            
+                            <!-- Tab Content -->
+                            <div class="p-6 min-h-[180px] flex items-center" id="wp-content">
+                                <!-- Буде заповнено через JS -->
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК 6: Ролі в команді (Матриця відповідальності) -->
+                    <section class="space-y-6">
+                        <div class="text-center max-w-2xl mx-auto">
+                            <h2 class="text-xl md:text-2xl font-bold mb-1">Матрична структура управління командою</h2>
+                            <p class="text-xs text-tech-600">
+                                Завдання міжнародного проєкту неможливо виконати силами кількох людей. Кожен член робочої групи має свою унікальну фіксовану зону відповідальності та пряму прив'язку до показників WP.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Координатор -->
+                            <div class="role-card bg-white p-5 rounded-xl border border-tech-100 shadow-xs hover:shadow-sm transition-all flex flex-col">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <div class="w-8 h-8 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center role-icon"><i class="ph-fill ph-kanban text-lg"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-tech-900 text-sm leading-tight">Координатор проєкту</h4>
+                                        <span class="text-[10px] text-tech-400">Адміністрація (WP1, WP4)</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-tech-600 flex-1">Контролює виконання графіків та Action Log, організовує засідання Української керівної групи (USG), афіліює докази діяльності для звітності перед Брюсселем.</p>
+                            </div>
+
+                            <!-- Фінансист -->
+                            <div class="role-card bg-white p-5 rounded-xl border border-tech-100 shadow-xs hover:shadow-sm transition-all flex flex-col">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <div class="w-8 h-8 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center role-icon"><i class="ph-fill ph-wallet text-lg"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-tech-900 text-sm leading-tight">Фінансовий менеджер</h4>
+                                        <span class="text-[10px] text-tech-400">Бухгалтерія та аудит (WP1)</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-tech-600 flex-1">Веде щомісячний облік робочого часу команди (Timesheets), забезпечує повну фінансову прозорість тендерів та закупівель згідно з жорсткими правилами програми Erasmus+.</p>
+                            </div>
+
+                            <!-- Експерти -->
+                            <div class="role-card bg-gradient-to-b from-agro-50 to-white p-5 rounded-xl border border-agro-200 shadow-xs hover:shadow-sm transition-all flex flex-col relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-8 h-8 bg-agro-100 rounded-bl-full flex items-start justify-end p-1 opacity-60 pointer-events-none"><i class="ph-fill ph-star text-agro-500 text-[10px]"></i></div>
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <div class="w-8 h-8 bg-agro-500 text-white rounded-lg flex items-center justify-center role-icon shadow-inner"><i class="ph-fill ph-steering-wheel text-lg"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-tech-900 text-sm leading-tight">Експерти з навчання</h4>
+                                        <span class="text-[10px] text-agro-700 font-semibold">Ключова роль (WP3, WP4)</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-tech-700 flex-1">Проходять інтенсивне навчання (Train-the-Trainer), безпосередньо розгортають навчальний процес для студентів, проводять обов'язковий дебрифінг та аналіз логів помилок.</p>
+                            </div>
+
+                            <!-- Методист -->
+                            <div class="role-card bg-white p-5 rounded-xl border border-tech-100 shadow-xs hover:shadow-sm transition-all flex flex-col">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <div class="w-8 h-8 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center role-icon"><i class="ph-fill ph-books text-lg"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-tech-900 text-sm leading-tight">Методичний розробник</h4>
+                                        <span class="text-[10px] text-tech-400">Дидактичний супровід (WP2, WP3)</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-tech-600 flex-1">Адаптує інноваційні європейські сценарії под вимоги українських навчальних планів, розробляє покрокові методичні карти занять та інструкції.</p>
+                            </div>
+
+                            <!-- IT спеціаліст -->
+                            <div class="role-card bg-white p-5 rounded-xl border border-tech-100 shadow-xs hover:shadow-sm transition-all flex flex-col">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <div class="w-8 h-8 bg-slate-100 text-slate-600 rounded-lg flex items-center justify-center role-icon"><i class="ph-fill ph-headset text-lg"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-tech-900 text-sm leading-tight">Технічний спеціаліст</h4>
+                                        <span class="text-[10px] text-tech-400">IT-інфраструктура (WP3)</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-tech-600 flex-1">Забезпечує стабільність зв'язку, проводиться первинне апаратне налаштування VR-шоломів (OpenXR) та симуляторів, відповідає за працездатність локального комп'ютерного парку.</p>
+                            </div>
+
+                            <!-- Маркетинг / SMM -->
+                            <div class="role-card bg-white p-5 rounded-xl border border-tech-100 shadow-xs hover:shadow-sm transition-all flex flex-col">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <div class="w-8 h-8 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center role-icon"><i class="ph-fill ph-camera text-lg"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-tech-900 text-sm leading-tight">Менеджер з поширення</h4>
+                                        <span class="text-[10px] text-tech-400">Публічність та зв'язки (WP5)</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-tech-600 flex-1">Формує обов'язковий цифровий слід (Digital Footprints) проєкту: веде сайт, готує медіазвіти, збирає анкети зворотного зв'язку від стейкхолдерів.</p>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК 7: Очікувані результати та висновки -->
+                    <section class="space-y-6">
+                        <div class="bg-tech-900 rounded-2xl p-6 md:p-8 text-white relative overflow-hidden shadow-xl">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-agro-400 to-blue-500 pointer-events-none"></div>
+                            <div class="absolute -left-20 -bottom-20 opacity-5 pointer-events-none"><i class="ph-fill ph-check-circle text-[200px]"></i></div>
+                            
+                            <h2 class="text-lg md:text-xl font-bold mb-4 text-center">Чому сучасний грант — це сувора робота з даними?</h2>
+                            <p class="text-xs md:text-sm text-tech-300 text-center max-w-2xl mx-auto mb-6">
+                                Європейські програми повністю відійшли від формату фінансування відірваних від життя звітів. Кожен крок консорціуму супроводжується жорстким цифровим пакетом задокументованих доказів (<span class="text-white font-semibold">Evidence Package</span>).
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                                    <h4 class="font-bold text-white mb-1 flex items-center gap-1.5"><i class="ph-fill ph-fingerprint text-blue-400"></i> Цифрові сліди</h4>
+                                    <p class="text-tech-300">Логи користувачів на платформах, робота в репозиторіях та фіксація сесій у VR-просторі є головним підтвердженням реальності проведення занять.</p>
+                                </div>
+                                <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                                    <h4 class="font-bold text-white mb-1 flex items-center gap-1.5"><i class="ph-fill ph-chart-line-up text-agro-400"></i> Метрики впливу (Impact)</h4>
+                                    <p class="text-tech-300">Аудитори оцінюють не суму витрачених євро, а глибину трансформації освітнього процесу та капіталізацію навичок студентів у довгостроковій перспективі.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- БЛОК: Що змінить цей проєкт: головні результати -->
+                        <div class="space-y-6 pt-2 border-t border-gray-100">
+                            <div class="text-center max-w-2xl mx-auto">
+                                <h2 class="text-xl md:text-2xl font-bold mb-1.5 text-slate-900">Що змінить цей проєкт: головні результати</h2>
+                                <p class="text-xs md:text-sm text-slate-500">
+                                    Проєкт TUADIG принесе реальну користь студентам, викладачам та агробізнесу України. Ось що зміниться:
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <!-- Для студентів -->
+                                <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-xs hover-lift flex flex-col">
+                                    <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                        <i class="ph-fill ph-graduation-cap text-xl"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 mb-2">Для студентів — круті навички та легкий старт кар'єри</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Випускники отримають не просто дипломи, а реальний досвід роботи з "цифровими двійниками" сучасних тракторів на симуляторах, сільськогосподарською смарттехнікою та точним землеробством. Спеціалістів з такою підготовкою розбирають одразу, тож знайти хорошу роботу в сучасних агрокомпаніях буде значно простіше.
+                                    </p>
+                                </div>
+
+                                <!-- Для викладачів -->
+                                <div class="bg-white p-5 rounded-2xl border border-purple-100 shadow-xs hover-lift flex flex-col">
+                                    <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                        <i class="ph-fill ph-chalkboard-teacher text-xl"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 mb-2">Для викладачів — міжнародний рівень та нові інструменти</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Понад 170 педагогів підтягнуть свої цифрові навички. Вони отримають готові 3D-моделі для занять, сучасні інтерактивні курси та міжнародні цифрові сертифікати (бейджі), які підтверджують їхній статус експертів.
+                                    </p>
+                                </div>
+
+                                <!-- Для навчального закладу -->
+                                <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-xs hover-lift flex flex-col">
+                                    <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                        <i class="ph-fill ph-buildings text-xl"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 mb-2">Для навчального закладу — статус технологічного центру</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        В Апостолівському центрі з'явиться сучасна лабораторія з VR-окулярами та комп’ютерними симуляторами. Заклад стане головним магнітом для цифрової агроосвіти в регіоні, куди колеги з інших областей приїжджатимуть за досвідом.
+                                    </p>
+                                </div>
+
+                                <!-- Для агробізнесу -->
+                                <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-xs hover-lift flex flex-col">
+                                    <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                        <i class="ph-fill ph-handshake text-xl"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 mb-2">Для агробізнесу — готові профі без потреби перенавчання</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Фермери та великі агрохолдинги отримають молодих фахівців, які вже вміють працювати на сучасній техніці. Програми навчання підлаштують під реальні запити ринку, що допоможе подолати дефіцит кадрів.
+                                    </p>
+                                </div>
+
+                                <!-- Для екології -->
+                                <div class="bg-white p-5 rounded-2xl border border-green-100 shadow-xs hover-lift flex flex-col">
+                                    <div class="w-10 h-10 bg-green-50 text-green-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                        <i class="ph-fill ph-leaf text-xl"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 mb-2">Для екології — безпечне та «зелене» навчання</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Перші кроки на техніці студенти робитимуть на віртуальних тренажерах у класах. Це безпечно, а ще — економить пальне та зменшує шкідливі викиди в повітря, що повністю відповідає європейським екостандартам.
+                                    </p>
+                                </div>
+
+                                <!-- Для системи агроосвіти -->
+                                <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs hover-lift flex flex-col">
+                                    <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mb-4 shrink-0">
+                                        <i class="ph-fill ph-tree-structure text-xl"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-900 mb-2">Для системи агроосвіти — перехід на цифрові рейки</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Проєкт допоможе повністю перезавантажити навчання. Сучасні IT-інструменти стануть не просто «фішкою», а звичною частиною підготовки майбутніх аграріїв. Це підніме престиж професії та виведе українську аграрну освіту на один рівень із європейською.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Стратегічний висновок -->
+                        <div class="bg-gradient-to-br from-brand-900 to-indigo-950 rounded-2xl p-6 md:p-8 shadow-xl text-white relative overflow-hidden">
+                            <div class="absolute right-0 top-0 opacity-10 transform translate-x-1/4 -translate-y-1/4 pointer-events-none"><i class="ph-fill ph-rocket-launch text-[200px]"></i></div>
+                            
+                            <h3 class="text-xl md:text-2xl font-bold mb-3">Стратегічний висновок</h3>
+                            <p class="text-sm md:text-base text-brand-100 mb-4 font-light leading-relaxed">
+                                Міжнародні гранти — це не благодійна безкоштовна роздача обладнання, а <strong class="text-white font-bold bg-brand-800 px-1.5 py-0.5 rounded">інвестиція в інституційну спроможність</strong> закладу. Успіх цифрової модернізації визначається не гучністю заяви про свої проблеми, а наявністю навченої експертної команди, здатної системно впроваджувати технології світового рівня.
+                            </p>
+                            
+                            <div class="bg-brand-800/50 border border-brand-700/50 p-4 rounded-xl backdrop-blur-sm">
+                                <p class="text-sm md:text-base font-medium italic leading-relaxed text-slate-100">
+                                    «Головний результат якісного проєкту — це не просто нове "залізо" в аудиторіях, а люди, які здобули мислення цифрової епохи та навчилися створювати нову освітню культуру за європейськими стандартами.»
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- БЛОК 8: Дисклеймер (Застереження) згідно з зображенням image_dc1b5b.png -->
+                    <section class="mt-12 space-y-4">
+                        <div class="bg-[#0b1329] border border-slate-800/80 rounded-2xl p-6 md:p-8 text-white shadow-xl hover:shadow-2xl transition-all">
+                            <!-- Disclaimer Badge -->
+                            <div class="inline-block px-3 py-1 rounded border border-amber-500/40 bg-amber-500/5 text-amber-500 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-4">
+                                ДИСКЛЕЙМЕР (ЗАСТЕРЕЖЕННЯ)
+                            </div>
+                            <!-- Disclaimer Text -->
+                            <p class="text-xs md:text-sm text-slate-300 leading-relaxed text-justify">
+                                Матеріали цих статей створено відповідно до документації та умов грантової угоди проєкту «Трансформація української аграрної освіти для цифрової ери» (TUADIG, №101241997) у межах програми Erasmus+. Фінансується Європейським Союзом. Однак висловлені погляди та думки належать виключно автору(ам) і не обов'язково відображають погляди Європейського Союзу або Європейського виконавчого агентства з питань освіти та культури (EACEA). Ні Європейський Союз, ні орган, що надає фінансову допомогу, не несуть за них відповідальність.
+                            </p>
+                        </div>
+
+                        <!-- WP5 Dissemination Note -->
+                        <div class="text-center pt-2">
+                            <p class="text-xs md:text-sm text-slate-500 font-semibold tracking-wide italic">
+                                Розроблено для проведення вебінару відповідно запланованих заходів (М6) та дисемінації (WP5).
+                            </p>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- ФІКСОВАНА НИЖНЯ ЧАСТИНА (Footer) -->
+            <div id="footer" class="w-full flex-shrink-0 relative bg-white border-t border-gray-100 bg-no-repeat" 
+                 style="padding-bottom: 11%; background-size: 100% auto; background-position: bottom left;">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Кнопка друку -->
+    <button onclick="window.print()" class="print-hidden fixed right-6 bottom-6 text-white p-4 rounded-full shadow-xl transition-all z-50 flex items-center justify-center cursor-pointer opacity-90 hover:opacity-100" style="background-color: #2563eb;" title="Роздрукувати або зберегти як PDF">
+        <!-- Вбудована SVG іконка принтера -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect>
+        </svg>
+    </button>
+
+    <!-- Скрипт завантаження бланку (Верх та Низ) -->
+    <script>
+        const driveImageId = '1u4HpIxrNAQESPJrsqDmNBaPRX9r_y8qh';
+        const defaultBgUrl = `https://lh3.googleusercontent.com/d/${driveImageId}`;
+
+        const header = document.getElementById('header');
+        const footer = document.getElementById('footer');
+        const loadingMsg = document.getElementById('loading-msg');
+
+        const img = new Image();
+        img.onload = () => {
+            if(loadingMsg) loadingMsg.style.display = 'none';
+            header.style.backgroundImage = `url('${defaultBgUrl}')`;
+            footer.style.backgroundImage = `url('${defaultBgUrl}')`;
+        };
+        img.onerror = () => {
+            if(loadingMsg) loadingMsg.innerHTML = '<span style="color: #ef4444;">Помилка завантаження бланку</span>';
+        };
+        img.src = defaultBgUrl;
+    </script>
+
+
+    <!-- Скрипт логіки інтерактивних табів (WP Packages) -->
+    <script>
+        const wpPackages = [
+            {
+                id: 'wp1',
+                tabText: 'WP1: Управління',
+                title: 'WP1: Управління та загальна координація проєкту',
+                type: 'Наскрізний пакет життєзабезпечення',
+                lead: 'YSAO, Фінляндія',
+                icon: 'ph-kanban',
+                color: 'text-slate-600',
+                bg: 'bg-slate-100',
+                content: 'Охоплює щоденний фінансовий менеджмент, моніторинг ризиків, координацію робочих груп, адміністрування репозиторіїв та формування офіційної фінансової та змістовної звітності перед європейськими аудиторами. Триває з 1 по 36 місяць.'
+            },
+            {
+                id: 'wp2',
+                tabText: 'WP2: Педагогіка',
+                title: 'WP2: Компетентнісно-орієнтована симуляційна педагогіка',
+                type: 'Науково-методичний блок',
+                lead: 'JAMK UAS, Фінляндія',
+                icon: 'ph-books',
+                color: 'text-blue-600',
+                bg: 'bg-blue-100',
+                content: 'Спрямований на створення теоретичного фундаменту змін. Включає аналіз дефіциту цифрових навичок викладачів ПТО, розробку архітектури онлайн-курсів на базі платформи Howspace та впровадження системи мікронавчанння з видачею цифрових бейджів.'
+            },
+            {
+                id: 'wp3',
+                tabText: 'WP3: Навички',
+                title: 'WP3: Розвиток практичних навичок через симулятори',
+                type: 'Практико-орієнтований блок',
+                lead: 'JKHK, Естонія',
+                icon: 'ph-steering-wheel',
+                color: 'text-amber-600',
+                bg: 'bg-amber-100',
+                content: 'Відповідає за інтеграцію фізичних симуляторів важкої техніки та безпілотників у навчальний процес. Координує розробку вправ, відстеження результатів студентів та проведення очних 5-денних стажувань для майстрів у Фінляндії.'
+            },
+            {
+                id: 'wp4',
+                tabText: 'WP4: Імерсивність',
+                title: 'WP4: Створення імерсивного навчального середоваща',
+                type: 'Технологічний інноваційний блок',
+                lead: 'YSAO, Фінляндія',
+                icon: 'ph-virtual-reality',
+                color: 'text-agro-600',
+                bg: 'bg-agro-100',
+                content: 'Фокусується на розробці інтерактивних XR/VR сценаріїв. Викладачі вчаться використовувати платформу ThingLink для створення віртуальних турів та інтерактивних об\'єктів, що дозволяє візуалізувати приховані внутрішні процеси агротехнологій.'
+            },
+            {
+                id: 'wp5',
+                tabText: 'WP5: Вплив',
+                title: 'WP5: Дисемінація, вплив та сталість результатів',
+                type: 'Наскрізний пакет комунікації',
+                lead: 'VTDT, Латвія',
+                icon: 'ph-share-network',
+                color: 'text-rose-600',
+                bg: 'bg-rose-100',
+                content: 'Забезпечує максимальну прозорість та видимість проєкту: розгортання вебсайту, роботу в медіапросторі, комунікацію з великими агрохолдингами, проведення відкритих вебінарів та впровадження напрацьованих моделей у державні освітні стандарти.'
+            }
+        ];
+
+        let currentWpId = 'wp1';
+
+        function renderWpTabs() {
+            const tabsContainer = document.getElementById('wp-tabs');
+            const contentContainer = document.getElementById('wp-content');
+            
+            tabsContainer.innerHTML = '';
+            
+            wpPackages.forEach(wp => {
+                const isActive = wp.id === currentWpId;
+                const tab = document.createElement('button');
+                tab.className = `flex-1 py-3 px-2 text-[10px] md:text-xs font-semibold text-center transition-colors border-b-2 ${isActive ? 'border-agro-500 text-agro-700 bg-white font-bold' : 'border-transparent text-tech-500 hover:text-tech-700 hover:bg-tech-100'}`;
+                tab.innerHTML = wp.tabText;
+                tab.onclick = () => {
+                    currentWpId = wp.id;
+                    renderWpTabs();
+                };
+                tabsContainer.appendChild(tab);
+            });
+
+            const activeWp = wpPackages.find(wp => wp.id === currentWpId);
+            contentContainer.innerHTML = `
+                <div class="fade-in w-full flex flex-col md:flex-row gap-4 items-start md:items-center">
+                    <div class="w-12 h-12 md:w-16 md:h-16 shrink-0 ${activeWp.bg} ${activeWp.color} rounded-xl flex items-center justify-center border border-opacity-30">
+                        <i class="ph ${activeWp.icon} text-2xl md:text-3xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex flex-wrap gap-1.5 mb-1.5">
+                            <span class="inline-block py-0.5 px-1.5 text-[9px] font-semibold rounded-md bg-tech-100 text-tech-700 border border-tech-200">${activeWp.type}</span>
+                            <span class="inline-flex items-center gap-1 py-0.5 px-1.5 text-[9px] font-semibold rounded-md bg-blue-50 text-blue-700 border border-blue-100">
+                                <i class="ph-fill ph-flag"></i> Лідер: ${activeWp.lead}
+                            </span>
+                        </div>
+                        <h3 class="text-base font-bold text-tech-900 mb-1">${activeWp.title}</h3>
+                        <p class="text-tech-600 text-xs md:text-sm leading-relaxed">${activeWp.content}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderWpTabs();
+        });
+    </script>
+</body>
+</html>
